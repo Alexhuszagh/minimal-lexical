@@ -654,12 +654,14 @@ pub fn shl_limbs(x: &mut VecType, n: usize) -> Option<()> {
         let len = n + x.len();
         // SAFE: since x is not empty, and `x.len() + n <= x.capacity()`.
         unsafe {
-            // Move the elements.
-            let src = x.as_ptr();
-            let dst = x.as_mut_ptr().add(n);
-            ptr::copy(src, dst, x.len());
+            // Move the elements. Derive both pointers from one mutable
+            // borrow: taking `x.as_mut_ptr()` after `x.as_ptr()` would
+            // invalidate `src` under Stacked Borrows.
+            let old_len = x.len();
+            let ptr = x.as_mut_ptr();
+            ptr::copy(ptr, ptr.add(n), old_len);
             // Write our 0s.
-            ptr::write_bytes(x.as_mut_ptr(), 0, n);
+            ptr::write_bytes(ptr, 0, n);
             x.set_len(len);
         }
         Some(())
