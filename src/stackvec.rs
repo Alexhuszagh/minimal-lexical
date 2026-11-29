@@ -69,6 +69,16 @@ impl StackVec {
         bigint::BIGINT_LIMBS
     }
 
+    /// Get a raw mutable pointer to the whole buffer, including uninitialized items.
+    ///
+    /// This shadows `<[Limb]>::as_mut_ptr` through `DerefMut`, which derives
+    /// the pointer from a slice of only `self.len()` items. Reading or writing
+    /// past `self.len()` through that pointer is out of its bounds.
+    #[inline]
+    pub(crate) fn as_mut_ptr(&mut self) -> *mut bigint::Limb {
+        self.data.as_mut_ptr() as *mut bigint::Limb
+    }
+
     /// Append an item to the vector, without bounds checking.
     ///
     /// # Safety
