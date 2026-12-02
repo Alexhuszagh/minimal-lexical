@@ -100,11 +100,10 @@ where
         count += 1;
         if count == 20 {
             num.many_digits = true;
-            // This can't wrap, since we have at most 20 digits.
-            // We've adjusted the exponent too high by `fraction_count - 1`.
+            // Adjust the exponent by the number of fraction digits consumed.
             // Note: -1 is due to incrementing this loop iteration, which we
             // didn't use.
-            num.exponent = exponent.saturating_sub(fraction_count as i32 - 1);
+            num.exponent = exponent.saturating_sub(into_i32(fraction_count - 1));
             return num;
         } else {
             let digit = c - b'0';
@@ -113,8 +112,7 @@ where
     }
 
     // No truncated digits: easy.
-    // Cannot overflow: <= 20 digits.
-    num.exponent = exponent.saturating_sub(fraction_count as i32);
+    num.exponent = exponent.saturating_sub(into_i32(fraction_count));
     num
 }
 
@@ -143,12 +141,13 @@ where
 ///
 /// We cannot efficiently remove trailing zeros while only accepting a
 /// forward iterator.
-pub fn parse_float<'a, F, Iter1, Iter2>(integer: Iter1, fraction: Iter2, exponent: i32) -> F
+pub fn parse_float<'a, F, Iter1, Iter2>(mut integer: Iter1, fraction: Iter2, exponent: i32) -> F
 where
     F: Float,
     Iter1: Iterator<Item = &'a u8> + Clone,
     Iter2: Iterator<Item = &'a u8> + Clone,
 {
+    skip_zeros(&mut integer);
     // Parse the mantissa and attempt the fast and moderate-path algorithms.
     let num = parse_number(integer.clone(), fraction.clone(), exponent);
     // Try the fast-path algorithm.
@@ -200,4 +199,19 @@ fn into_i32(value: usize) -> i32 {
 #[inline]
 pub fn add_digit(value: u64, digit: u8) -> Option<u64> {
     value.checked_mul(10)?.checked_add(digit as u64)
+}
+
+/// Skip leading zero digits from an iterator.
+#[inline]
+pub(crate) fn skip_zeros<'a, Iter>(iter: &mut Iter)
+where
+    Iter: Iterator<Item = &'a u8> + Clone,
+{
+    loop {
+        let prev = iter.clone();
+        if iter.next() != Some(&b'0') {
+            *iter = prev;
+            break;
+        }
+    }
 }
