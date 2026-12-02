@@ -376,3 +376,20 @@ fn compute_float_f64_rounding() {
     assert_eq!(compute_float64(-3, 9007199254740995000), (1076, 2));
     assert_eq!(compute_float64(-3, 9007199254740996000), (1076, 2));
 }
+
+#[test]
+fn lemire_zero_mantissa_many_digits_test() {
+    use minimal_lexical::number::Number;
+
+    for &exponent in &[-18, 0, 1000] {
+        let num = Number {
+            exponent,
+            mantissa: 0,
+            many_digits: true,
+        };
+        let fp32 = lemire::lemire::<f32>(&num);
+        assert_eq!((fp32.exp, fp32.mant), (0, 0));
+        let fp64 = lemire::lemire::<f64>(&num);
+        assert_eq!((fp64.exp, fp64.mant), (0, 0));
+    }
+}

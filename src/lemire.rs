@@ -19,7 +19,11 @@ pub fn lemire<F: Float>(num: &Number) -> ExtendedFloat {
     // redundantly using the Eisel-Lemire algorithm if it was unable to
     // correctly round on the first pass.
     let mut fp = compute_float::<F>(num.exponent, num.mantissa);
-    if num.many_digits && fp.exp >= 0 && fp != compute_float::<F>(num.exponent, num.mantissa + 1) {
+    if num.many_digits
+        && num.mantissa != 0
+        && fp.exp >= 0
+        && fp != compute_float::<F>(num.exponent, num.mantissa + 1)
+    {
         // Need to re-calculate, since the previous values are rounded
         // when the slow path algorithm expects a normalized extended float.
         fp = compute_error::<F>(num.exponent, num.mantissa);

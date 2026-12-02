@@ -10,6 +10,7 @@ use crate::bigint::{Bigint, Limb, LIMB_BITS};
 use crate::extended_float::{extended_to_float, ExtendedFloat};
 use crate::num::{int_pow_fast_path, FastPathRadix, Float};
 use crate::number::Number;
+use crate::parse::skip_zeros;
 use crate::rounding::{round, round_down, round_nearest_tie_even};
 use core::cmp;
 
@@ -271,6 +272,7 @@ where
     Iter1: Iterator<Item = &'a u8> + Clone,
     Iter2: Iterator<Item = &'a u8> + Clone,
 {
+    skip_zeros(&mut integer);
     // Iteratively process all the data in the mantissa.
     // We do this via small, intermediate values which once we reach
     // the maximum number of digits we can process without overflow,

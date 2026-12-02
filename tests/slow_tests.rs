@@ -334,4 +334,13 @@ fn parse_mantissa_test() {
     ]);
     assert_eq!(&*bigmant.data, &*expected);
     assert_eq!(count, 760);
+
+    // Leading zeros in integer.
+    let expected = Bigint::from_u64(12345);
+    let (bigmant, count) = slow::parse_mantissa(b"0".iter(), b"00012345".iter(), max_digits);
+    assert_eq!(&*bigmant.data, &*expected.data);
+    assert_eq!(count, 5);
+    let (bigmant, count) = slow::parse_mantissa(b"00012".iter(), b"345".iter(), max_digits);
+    assert_eq!(&*bigmant.data, &*expected.data);
+    assert_eq!(count, 5);
 }
