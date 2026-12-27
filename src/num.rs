@@ -8,13 +8,27 @@ use crate::libm::{powd, powf};
 use crate::table::{SMALL_F32_POW10, SMALL_F64_POW10, SMALL_INT_POW10, SMALL_INT_POW5};
 use core::ops;
 
+mod private {
+    pub trait Sealed {}
+
+    impl Sealed for f32 {
+    }
+    impl Sealed for f64 {
+    }
+}
+
 /// Generic floating-point type, to be used in generic code for parsing.
+///
+/// This trait is sealed and can only be implemented by `f32` and `f64`.
+/// It can still be named in generic bounds. Custom implementations are not
+/// supported because parsing relies on the built-in types' constants for safety.
 ///
 /// Although the trait is part of the public API, the trait provides methods
 /// and constants that are effectively non-public: they may be removed
 /// at any time without any breaking changes.
 pub trait Float:
-    Sized
+    private::Sealed
+    + Sized
     + Copy
     + PartialEq
     + PartialOrd
